@@ -37,7 +37,6 @@ public class AdminToolboxPlugin extends JavaPlugin {
 	PermissionAudience broadcastAudience;
 
 	private File adminStateConfigFile;
-	private FileConfiguration adminStateConfig;
 
 	private @Nullable BlueMapIntegration blueMapIntegration = null;
 	private @Nullable LuckPermsIntegration luckPermsIntegration = null;
@@ -65,7 +64,7 @@ public class AdminToolboxPlugin extends JavaPlugin {
 		this.broadcastAudience = new PermissionAudience(BROADCAST_AUDIENCE_PERMISSION);
 
 		createAdminStateConfig();
-		this.adminStateConfig = getAdminStateConfig();
+		getAdminStateConfig(); // fail early in case file is broken
 
 		getServer().getPluginManager().registerEvents(adminManager, this);
 		getServer().getPluginManager().registerEvents(freezeManager, this);
@@ -132,24 +131,25 @@ public class AdminToolboxPlugin extends JavaPlugin {
 			this.adminStateConfigFile.getParentFile().mkdirs();
 			saveResource(ADMIN_STATE_CONFIG_FILENAME, false);
 		}
-
-		this.adminStateConfig = YamlConfiguration.loadConfiguration(adminStateConfigFile);
 	}
 
 	public FileConfiguration getAdminStateConfig() {
-		// TODO: this re-reads the file from file system every time, should not be needed
+		// TODO (fixed 2026-12-29): this re-reads the file from file system every time, should not be needed
 		// 		but we have run into some desynced state somehow. Figure out why!
+
+		// NOTE: we have to use new config each time. Sharing one is leaking mem and causing nasty desyncs
+		YamlConfiguration config = new YamlConfiguration();
 		try {
-			this.adminStateConfig.load(adminStateConfigFile);
+			config.load(adminStateConfigFile);
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
-		return this.adminStateConfig;
+		return config;
 	}
 
-	public void saveAdminStateConfig() {
+	public void saveAdminStateConfig(FileConfiguration config) {
 		try {
-			this.adminStateConfig.save(adminStateConfigFile);
+			config.save(adminStateConfigFile);
 		} catch (IOException e) {
 			// Throw this, this should never happen with the safeguards we use in onEnable
 			throw new RuntimeException(e);

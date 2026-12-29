@@ -139,7 +139,7 @@ public class AdminManager implements Listener {
 				adminStates.remove(uuid);
 				FileConfiguration adminStateConfig = plugin.getAdminStateConfig();
 				adminStateConfig.set(player.getUniqueId().toString(), null);
-				plugin.saveAdminStateConfig();
+				plugin.saveAdminStateConfig(adminStateConfig);
 
 				plugin.getBlueMap().ifPresent((blueMap) -> {
 					adminState.getSavedMapVisibility().ifPresent((visibility) -> {

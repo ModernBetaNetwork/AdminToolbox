@@ -191,7 +191,7 @@ public class AdminState {
 			locationSection.set("pitch", originalLocation.getPitch());
 		}
 
-		plugin.saveAdminStateConfig();
+		plugin.saveAdminStateConfig(adminState);
 	}
 
 	public enum Status {
